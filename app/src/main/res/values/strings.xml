@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">HookCraft</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="auth_headline">Turn Ideas Into Viral Video Packages</string>
+    <string name="auth_subtitle">Analyze breakout trends, craft 3-second script hooks, test CTR titles, and preview thumbnail concepts powered by Gemini.</string>
+    <string name="nav_trends">Trends</string>
+    <string name="nav_studio">Studio</string>
+    <string name="nav_doctor">Doctor</string>
+    <string name="nav_vault">Vault</string>
+    <string name="sign_out">Sign out</string>
+</resources>

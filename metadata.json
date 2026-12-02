@@ -1,0 +1,6 @@
+{
+  "name": "HookCraft",
+  "description": "AI-powered viral content assistant for video creators to analyze trends, craft engaging script hooks, generate titles, and design thumbnail concepts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

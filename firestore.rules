@@ -1,0 +1,108 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny all reads and writes by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidConcept(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId.size() <= 128 &&
+             data.topic is string &&
+             data.topic.size() >= 1 &&
+             data.topic.size() <= 200 &&
+             data.niche is string &&
+             data.niche.size() >= 1 &&
+             data.niche.size() <= 60 &&
+             data.platform is string &&
+             data.platform.size() >= 1 &&
+             data.platform.size() <= 40 &&
+             data.tone is string &&
+             data.tone.size() >= 1 &&
+             data.tone.size() <= 40 &&
+             data.status is string &&
+             data.status in ['IDEA', 'SCRIPTING', 'FILMING', 'PUBLISHED'] &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 1000)) &&
+             data.viralScore is int &&
+             data.viralScore >= 0 &&
+             data.viralScore <= 100 &&
+             (!('selectedHook' in data) || (data.selectedHook is string && data.selectedHook.size() <= 500)) &&
+             (!('selectedTitle' in data) || (data.selectedTitle is string && data.selectedTitle.size() <= 200)) &&
+             (!('scriptOutline' in data) || (data.scriptOutline is string && data.scriptOutline.size() <= 3000)) &&
+             data.hooks is list &&
+             data.hooks.size() <= 10 &&
+             (data.hooks.size() == 0 || data.hooks[0] is map) &&
+             data.titles is list &&
+             data.titles.size() <= 10 &&
+             (data.titles.size() == 0 || data.titles[0] is map) &&
+             data.thumbnailConcepts is list &&
+             data.thumbnailConcepts.size() <= 6 &&
+             (data.thumbnailConcepts.size() == 0 || data.thumbnailConcepts[0] is map) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/concepts/{conceptId} {
+      allow get: if isOwner(userId) && isValidId(conceptId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(conceptId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'topic', 'niche', 'platform', 'tone',
+                         'status', 'viralScore', 'hooks', 'titles',
+                         'thumbnailConcepts', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'topic', 'niche', 'platform', 'tone',
+                         'status', 'notes', 'viralScore', 'selectedHook',
+                         'selectedTitle', 'hooks', 'titles',
+                         'thumbnailConcepts', 'scriptOutline', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidConcept(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(conceptId) &&
+                       isValidConcept(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'status', 'notes', 'selectedHook', 'selectedTitle', 'updatedAt'
+                         ]) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'topic', 'niche', 'platform', 'tone', 'status', 'notes',
+                           'viralScore', 'selectedHook', 'selectedTitle', 'hooks',
+                           'titles', 'thumbnailConcepts', 'scriptOutline', 'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(conceptId);
+    }
+  }
+}

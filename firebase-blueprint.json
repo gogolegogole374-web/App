@@ -1,0 +1,98 @@
+{
+  "entities": {
+    "ViralConcept": {
+      "title": "ViralConcept",
+      "description": "A creator's AI-generated viral video ideation package containing hooks, titles, thumbnail concepts, script outline, and production status.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the concept owner."
+        },
+        "topic": {
+          "type": "string",
+          "description": "Core video topic or prompt (1-200 characters)."
+        },
+        "niche": {
+          "type": "string",
+          "description": "Creator niche category such as Tech & AI, Fitness, Finance (1-60 characters)."
+        },
+        "platform": {
+          "type": "string",
+          "description": "Target video platform such as YouTube Long, YouTube Shorts, TikTok, Reels (1-40 characters)."
+        },
+        "tone": {
+          "type": "string",
+          "description": "Desired delivery style or vibe (1-40 characters)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["IDEA", "SCRIPTING", "FILMING", "PUBLISHED"],
+          "description": "Current production pipeline stage."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional creator production notes (0-1000 characters)."
+        },
+        "viralScore": {
+          "type": "integer",
+          "description": "AI-estimated viral potential score from 0 to 100."
+        },
+        "selectedHook": {
+          "type": "string",
+          "description": "Optional primary script hook selected by the creator."
+        },
+        "selectedTitle": {
+          "type": "string",
+          "description": "Optional primary video title selected by the creator."
+        },
+        "hooks": {
+          "type": "array",
+          "description": "Generated high-engagement script hooks (max 10)."
+        },
+        "titles": {
+          "type": "array",
+          "description": "Generated viral video title ideas (max 10)."
+        },
+        "thumbnailConcepts": {
+          "type": "array",
+          "description": "Generated thumbnail visual design concepts (max 6)."
+        },
+        "scriptOutline": {
+          "type": "string",
+          "description": "Three-act retention script blueprint (0-3000 characters)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the concept was saved via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the concept was last updated via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "topic",
+        "niche",
+        "platform",
+        "tone",
+        "status",
+        "viralScore",
+        "hooks",
+        "titles",
+        "thumbnailConcepts",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/concepts/{conceptId}": {
+      "schema": { "$ref": "#/entities/ViralConcept" },
+      "description": "User-scoped collection of saved viral video ideation concepts."
+    }
+  }
+}
